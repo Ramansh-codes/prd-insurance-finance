@@ -18,7 +18,13 @@ const services = [
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
-export function ContactForm() {
+export function ContactForm({
+  service,
+  choose,
+}: {
+  service: string;
+  choose: (value: string) => void;
+}) {
   const [status, setStatus] = useState<FormState>("idle");
   const [feedback, setFeedback] = useState("");
 
@@ -53,9 +59,11 @@ export function ContactForm() {
 
       setStatus("success");
       setFeedback(
-        result.message ?? "Thanks. We received your request and will contact you shortly.",
+        result.message ??
+          "Thanks. We received your request and will contact you shortly.",
       );
       form.reset();
+      choose("General Consultation");
     } catch (error) {
       setStatus("error");
       setFeedback(
@@ -75,12 +83,16 @@ export function ContactForm() {
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="text-sm font-semibold text-slate-800">
+          <label
+            htmlFor="name"
+            className="text-sm font-semibold text-slate-800"
+          >
             Full name
           </label>
           <Input
             id="name"
             name="name"
+            maxLength={120}
             autoComplete="name"
             placeholder="Your name"
             required
@@ -88,7 +100,10 @@ export function ContactForm() {
           />
         </div>
         <div>
-          <label htmlFor="phone" className="text-sm font-semibold text-slate-800">
+          <label
+            htmlFor="phone"
+            className="text-sm font-semibold text-slate-800"
+          >
             Phone number
           </label>
           <Input
@@ -97,7 +112,7 @@ export function ContactForm() {
             type="tel"
             autoComplete="tel"
             placeholder="+91 98765 43210"
-            required
+            maxLength={20}
             className="mt-2"
           />
         </div>
@@ -105,12 +120,16 @@ export function ContactForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="email" className="text-sm font-semibold text-slate-800">
+          <label
+            htmlFor="email"
+            className="text-sm font-semibold text-slate-800"
+          >
             Email address
           </label>
           <Input
             id="email"
             name="email"
+            maxLength={254}
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -128,7 +147,8 @@ export function ContactForm() {
             id="service"
             name="service"
             required
-            defaultValue=""
+            value={service}
+            onChange={(e) => choose(e.target.value)}
             className="mt-2 flex h-11 w-full rounded-md border border-blue-100 bg-white px-3 py-2 text-sm text-slate-950 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="" disabled>
@@ -144,12 +164,16 @@ export function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="text-sm font-semibold text-slate-800">
+        <label
+          htmlFor="message"
+          className="text-sm font-semibold text-slate-800"
+        >
           Message
         </label>
         <Textarea
           id="message"
           name="message"
+          maxLength={1500}
           placeholder="Tell us what you would like help with."
           className="mt-2"
         />
@@ -163,7 +187,8 @@ export function ContactForm() {
           role={feedback ? "status" : undefined}
           aria-live="polite"
         >
-          {feedback || "Your details will be saved securely for follow-up."}
+          {feedback ||
+            "By submitting, you agree that PRD may save your details and contact you about this enquiry."}
         </p>
         <Button type="submit" disabled={status === "submitting"}>
           {status === "submitting" ? (

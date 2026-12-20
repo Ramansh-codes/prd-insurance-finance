@@ -6,10 +6,11 @@ import "@n8n/chat/style.css";
 // Replace with the PRODUCTION webhook URL of your "When chat message received"
 // trigger node in n8n. Find it inside that node -> "Chat" tab -> Production URL.
 // The workflow must be Published/Active for this URL to respond.
-const N8N_WEBHOOK_URL = "http://localhost:5678/webhook/6b934c0e-8509-424a-bc74-822f9c8ce9f1/chat";
+const N8N_WEBHOOK_URL = process.env.NEXT_PUBLIC_CHAT_WEBHOOK;
 
 export function ChatWidget() {
   useEffect(() => {
+    if (!N8N_WEBHOOK_URL) return;
     let mounted = true;
 
     import("@n8n/chat").then(({ createChat }) => {

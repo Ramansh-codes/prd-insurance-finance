@@ -6,16 +6,7 @@ import {
   ShieldCheck,
   Umbrella,
 } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { SectionHeading } from "@/components/landing/section-heading";
-
-const services = [
+export const services = [
   {
     title: "Health Insurance",
     description:
@@ -53,38 +44,3 @@ const services = [
     icon: ReceiptText,
   },
 ];
-
-export function ServicesSection() {
-  return (
-    <section id="services" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading
-          eyebrow="Services"
-          title="Insurance and finance solutions for real life"
-          description="From essential protection to long-term planning, our advisors help you choose options that fit your goals and budget."
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => {
-            const Icon = service.icon;
-
-            return (
-              <Card key={service.title}>
-                <CardHeader>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-md bg-blue-50 text-blue-700">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <CardTitle>{service.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="leading-7">
-                    {service.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}

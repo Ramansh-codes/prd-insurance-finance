@@ -1,3 +1,7 @@
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/dm-serif-display/latin-400.css";
+import "@fontsource/dm-serif-display/latin-400-italic.css";
 import type { Metadata } from "next";
 import "./globals.css";
 import { ChatWidget } from "@/components/chat-widget";

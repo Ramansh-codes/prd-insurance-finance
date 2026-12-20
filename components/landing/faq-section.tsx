@@ -4,8 +4,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { SectionHeading } from "@/components/landing/section-heading";
-
 const faqs = [
   {
     question: "How do I choose the right insurance policy?",
@@ -36,26 +34,19 @@ const faqs = [
 
 export function FAQSection() {
   return (
-    <section className="bg-blue-50/70 px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <SectionHeading
-          eyebrow="FAQ"
-          title="Common insurance questions"
-          description="Simple answers to the questions clients often ask before choosing insurance or financial planning support."
-        />
-        <Accordion
-          type="single"
-          collapsible
-          className="mt-10 rounded-lg border border-blue-100 bg-white px-6 shadow-sm"
-        >
-          {faqs.map((faq, index) => (
-            <AccordionItem key={faq.question} value={`item-${index}`}>
-              <AccordionTrigger>{faq.question}</AccordionTrigger>
-              <AccordionContent>{faq.answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+    <section id="faq" className="wrap split blockspace">
+      <div>
+        <b>FAQs</b>
+        <h2>Common questions</h2>
       </div>
+      <Accordion type="single" collapsible>
+        {faqs.map((faq, index) => (
+          <AccordionItem key={faq.question} value={`item-${index}`}>
+            <AccordionTrigger>{faq.question}</AccordionTrigger>
+            <AccordionContent>{faq.answer}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   );
 }

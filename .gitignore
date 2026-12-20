@@ -26,3 +26,4 @@ data/*.csv
 Thumbs.db
 .vscode/
 .idea/
+data/*.sqlite*

@@ -1,4 +1,5 @@
-import { appendFile, mkdir, stat } from "fs/promises";
+import Database from "better-sqlite3";
+import { mkdir } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 
@@ -22,35 +23,12 @@ const allowedServices = new Set([
   "General Consultation",
 ]);
 
-const headers = [
-  "Submitted At",
-  "Name",
-  "Email",
-  "Phone",
-  "Service",
-  "Message",
-];
-
 function cleanText(value: unknown) {
   if (typeof value !== "string") {
     return "";
   }
 
   return value.trim().replace(/\s+/g, " ");
-}
-
-function toCsvCell(value: string) {
-  const protectedValue = /^[=+\-@]/.test(value) ? `'${value}` : value;
-  return `"${protectedValue.replace(/"/g, '""')}"`;
-}
-
-async function fileExists(filePath: string) {
-  try {
-    await stat(filePath);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export async function POST(request: Request) {
@@ -65,19 +43,37 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!payload || typeof payload !== "object")
+    return NextResponse.json({ message: "Invalid request." }, { status: 400 });
   const name = cleanText(payload.name);
   const email = cleanText(payload.email);
   const phone = cleanText(payload.phone);
   const service = cleanText(payload.service);
   const message = cleanText(payload.message);
 
-  if (!name || !phone || !service) {
+  if (!name || (!phone && !email) || !service) {
     return NextResponse.json(
-      { message: "Name, phone number, and service are required." },
+      {
+        message: "Enter your name, service and either a phone number or email.",
+      },
       { status: 400 },
     );
   }
 
+  if (
+    name.length > 120 ||
+    email.length > 254 ||
+    message.length > 1500 ||
+    phone.length > 20 ||
+    (phone &&
+      (!/^\+?[0-9 ()-]+$/.test(phone) ||
+        !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))))
+  ) {
+    return NextResponse.json(
+      { message: "Check your phone number and field lengths." },
+      { status: 400 },
+    );
+  }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json(
       { message: "Please enter a valid email address." },
@@ -92,27 +88,27 @@ export async function POST(request: Request) {
     );
   }
 
-  const dataDir = path.join(process.cwd(), "data");
-  const filePath = path.join(dataDir, "contact-submissions.csv");
-  const hasFile = await fileExists(filePath);
-  const row = [
-    new Date().toISOString(),
-    name,
-    email,
-    phone,
-    service,
-    message,
-  ]
-    .map(toCsvCell)
-    .join(",");
-
-  await mkdir(dataDir, { recursive: true });
-  await appendFile(
-    filePath,
-    `${hasFile ? "" : `${headers.map(toCsvCell).join(",")}\n`}${row}\n`,
-    "utf8",
-  );
-
+  try {
+    const dir =
+      process.env.CONTACT_DATA_DIR || path.join(process.cwd(), "data");
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    const db = new Database(path.join(dir, "contacts.sqlite"));
+    try {
+      db.exec(
+        "CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY, submitted_at TEXT DEFAULT CURRENT_TIMESTAMP, name TEXT, email TEXT, phone TEXT, service TEXT, message TEXT)",
+      );
+      db.prepare(
+        "INSERT INTO contacts(name,email,phone,service,message) VALUES (?,?,?,?,?)",
+      ).run(name, email, phone, service, message);
+    } finally {
+      db.close();
+    }
+  } catch {
+    return NextResponse.json(
+      { message: "We couldn’t save your enquiry. Please try again later." },
+      { status: 503 },
+    );
+  }
   return NextResponse.json({
     message: "Thanks. We received your request and will contact you shortly.",
   });
