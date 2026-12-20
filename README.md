@@ -1,5 +1,11 @@
 # PRD Insurance & Finance
 
+## Windows quick start
+
+Install Node.js 24 LTS and double-click Start-Windows.cmd in a fresh checkout. Open the Local URL printed by Next.js and keep that window open. Press Ctrl+C to stop. After dependency changes, run npm.cmd ci before restarting.
+
+This app uses the built-in node:sqlite module. No separate SQLite installation or C++ build tools are required to run the site.
+
 Use Node.js 24 and npm ci, then npm run dev. For production use npm run build and npm start.
 
 ## Enquiries

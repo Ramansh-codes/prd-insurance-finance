@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import Database from "better-sqlite3";
+import { DatabaseSync as Database } from "node:sqlite";
 
 test("only valid email or phone enquiries persist", async () => {
   const dir = await mkdtemp(join(tmpdir(), "prd-"));
@@ -45,9 +45,9 @@ test("only valid email or phone enquiries persist", async () => {
       });
       assert.equal(res.status, status);
     }
-    const db = new Database(join(dir, "contacts.sqlite"), { readonly: true });
+    const db = new Database(join(dir, "contacts.sqlite"), { readOnly: true });
     assert.deepEqual(
-      db.prepare("SELECT email,phone FROM contacts ORDER BY id").raw().all(),
+      db.prepare("SELECT email,phone FROM contacts ORDER BY id").all().map(row => [row.email, row.phone]),
       [
         ["test@example.org", ""],
         ["", "+91 9876543210"],

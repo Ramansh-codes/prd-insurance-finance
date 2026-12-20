@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+import { DatabaseSync as Database } from "node:sqlite";
 import { mkdir } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
